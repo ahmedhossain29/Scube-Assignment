@@ -22,7 +22,8 @@ class DataViewCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Color(0xFFE5F4FE),
           borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(color: borderColor, width: 1),
+          border: Border.all(color: borderColor
+          , width: 1),
         ),
         child: Row(
           children: [
