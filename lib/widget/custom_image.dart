@@ -1,0 +1,109 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:scube/utils/k_images.dart';
+
+
+
+class CustomImage extends StatelessWidget {
+  const CustomImage({
+    super.key,
+    required this.path,
+    this.fit = BoxFit.contain,
+    this.height,
+    this.width,
+    this.color,
+    this.isFile = false,
+  });
+
+  final String? path;
+  final BoxFit fit;
+  final double? height, width;
+  final Color? color;
+  final bool isFile;
+
+  @override
+  Widget build(BuildContext context) {
+    final imagePath = path ?? KImages.kNetworkImage; // Default fallback image
+
+    if (isFile) {
+      return Image.file(
+        File(imagePath),
+        fit: fit,
+        color: color,
+        height: height,
+        width: width,
+      );
+    }
+
+    if (imagePath.endsWith('.svg')) {
+      if (imagePath.startsWith('http') ||
+          imagePath.startsWith('https') ||
+          imagePath.startsWith('www.')) {
+        return SvgPicture.network(
+          imagePath,
+          fit: fit,
+          height: height,
+          width: width,
+          color: color,
+          placeholderBuilder: (BuildContext context) =>
+          const Center(child: CircularProgressIndicator()),
+          // Placeholder while loading
+          // Handle network errors gracefully
+          semanticsLabel: 'Network SVG',
+        );
+      } else {
+        return SizedBox(
+          height: height,
+          width: width,
+          child: SvgPicture.asset(
+            imagePath,
+            fit: fit,
+            height: height,
+            width: width,
+            color: color,
+            semanticsLabel: 'Local SVG',
+          ),
+        );
+      }
+    }
+
+    if (imagePath.startsWith('http') ||
+        imagePath.startsWith('https') ||
+        imagePath.startsWith('www.')) {
+      try {
+        return CachedNetworkImage(
+          imageUrl: imagePath,
+          fit: fit,
+          color: color,
+          height: height,
+          width: width,
+          progressIndicatorBuilder: (context, url, downloadProgress) => Center(
+              child:
+              CircularProgressIndicator(value: downloadProgress.progress)),
+          errorWidget: (context, url, error) => const Icon(Icons.error),
+        );
+      } catch (e) {
+        // Handle image loading exceptions
+        debugPrint('Error loading image: $e');
+        return const Icon(Icons.error);
+      }
+    }
+
+    try {
+      return Image.asset(
+        imagePath,
+        fit: fit,
+        color: color,
+        height: height,
+        width: width,
+      );
+    } catch (e) {
+      // Handle asset loading exceptions
+      debugPrint('Error loading asset image: $e');
+      return const Icon(Icons.error);
+    }
+  }
+}
